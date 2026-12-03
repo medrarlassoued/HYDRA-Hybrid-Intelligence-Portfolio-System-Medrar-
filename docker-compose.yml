@@ -1,0 +1,83 @@
+<<<<<<< HEAD
+version: "3.8"
+
+services:
+
+  init-db:
+    build: .
+    container_name: init_db
+    command: python main.py --init-db
+    env_file:
+      - .env
+
+  agent1:
+    build: .
+    container_name: agent1
+    command: python main.py --agent 1 --mock
+    env_file:
+      - .env
+    depends_on:
+      - init-db
+
+  agent2:
+    build: .
+    container_name: agent2
+    command: python main.py --agent 2 --mock
+    env_file:
+      - .env
+    depends_on:
+      - agent1
+
+  agent3:
+    build: .
+    container_name: agent3
+    command: python main.py --agent 3 --mock
+    env_file:
+      - .env
+    depends_on:
+      - agent2
+
+  agent4:
+    build: .
+    container_name: agent4
+    command: python main.py --agent 4 --mock --persist
+    env_file:
+      - .env
+    depends_on:
+      - agent3
+
+  agent5:
+    build: .
+    container_name: agent5
+    command: python main.py --agent 5 --mock
+    env_file:
+      - .env
+    depends_on:
+      - agent4
+=======
+services:
+  backend:
+    build: .
+    container_name: pfa_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    env_file:
+      - .env
+
+  webapp:
+    build: ./webapp
+    container_name: pfa_webapp
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./webapp:/app
+      - /app/node_modules
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api
+    depends_on:
+      - backend
+>>>>>>> 5b410da (update: describe yassine changed)
